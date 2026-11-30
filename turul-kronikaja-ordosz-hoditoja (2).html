@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Turul Krónikája: Ordosz Hódítója</title>
+<meta name="description" content="Turul Krónikája: Ordosz Hódítója – Pusztai idle RPG: 20 küldetés térképi pontonként, Turul tollak, törzsszerző döntések és turáni zene." />
+<meta property="og:title" content="Turul Krónikája: Ordosz Hódítója" />
+<meta property="og:description" content="Pusztai bőr és veretes bronz hangulatú böngészős RPG. Vezesd győzelemre a törzseket Ordosztól a Kárpát-medencéig!" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b140e' stroke='%23d49b42' stroke-width='3'/%3E%3Cpath d='M16 40 C22 24, 30 16, 48 14 C42 26, 36 34, 24 44 L18 50 L16 48 L22 42 Z' fill='%23f3c66f'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg-dark: #130e0a;
+    --bg-panel: #1f1711;
+    --bg-card: #281e16;
+    --bg-card-hover: #32251b;
+    --border-bronze: #8c6229;
+    --border-gold: #d49b42;
+    --text-main: #f2e6d5;
+    --text-muted: #b8a389;
+    --accent-gold: #e5b254;
+    --accent-red: #b83a2d;
+    --accent-green: #4d8c57;
+    --accent-blue: #3b7296;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top, #241a12 0%, var(--bg-dark) 75%);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  button {
+    cursor: pointer;
+    font-family: inherit;
+    border: 1px solid var(--border-bronze);
+    background: linear-gradient(180deg, #3b2b1d 0%, #241910 100%);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--border-gold);
+    background: linear-gradient(180deg, #4d3826 0%, #2e2015 100%);
+    transform: translateY(-1px);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary {
+    background: linear-gradient(180deg, #b87e28 0%, #7d5214 100%);
+    border-color: #f3c66f;
+    color: #fff9ef;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+  }
+  button.primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #cf9132 0%, #916019 100%);
+  }
+  button.danger {
+    background: linear-gradient(180deg, #9c2f24 0%, #631b14 100%);
+    border-color: #e06d60;
+  }
+  input, select, textarea {
+    background: #140f0b;
+    border: 1px solid var(--border-bronze);
+    color: var(--text-main);
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-family: inherit;
+  }
+  .hidden { display: none !important; }
+
+  /* OVERLAYS (STORY & LOGIN) */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(10, 7, 5, 0.94);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
+  }
+  .modal-box {
+    background: linear-gradient(180deg, #261c14 0%, #18110c 100%);
+    border: 2px solid var(--border-gold);
+    border-radius: 12px;
+    max-width: 680px; width: 100%;
+    padding: 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.85);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border-bronze);
+    padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .modal-title { font-size: 1.35rem; color: var(--accent-gold); font-weight: 700; letter-spacing: 0.5px; }
+
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(180deg, #271c13 0%, #19120c 100%);
+    border-bottom: 2px solid var(--border-bronze);
+    padding: 10px 18px;
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 1.15rem; color: var(--accent-gold); letter-spacing: 0.5px; }
+  .stats-strip { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .stat-pill {
+    background: #140f0b;
+    border: 1px solid var(--border-bronze);
+    padding: 5px 10px; border-radius: 6px;
+    font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
+  }
+  .stat-pill strong { color: var(--accent-gold); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 12px 18px;
+    background: #18110c;
+    border-bottom: 1px solid var(--border-bronze);
+  }
+  .nav-tab {
+    padding: 8px 16px; border-radius: 6px;
+    background: #231911; border: 1px solid var(--border-bronze);
+    color: var(--text-muted);
+  }
+  .nav-tab.active {
+    background: linear-gradient(180deg, #543c24 0%, #332314 100%);
+    border-color: var(--border-gold);
+    color: var(--accent-gold);
+  }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1280px; margin: 0 auto; padding: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bronze);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .panel-title {
+    font-size: 1.1rem; color: var(--accent-gold);
+    border-bottom: 1px solid rgba(140, 98, 41, 0.45);
+    padding-bottom: 8px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* MESE BOX */
+  .mese-box {
+    background: linear-gradient(135deg, #2b1f15 0%, #1c140d 100%);
+    border-left: 4px solid var(--border-gold);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-style: italic;
+    color: #ebd9be;
+  }
+  .mese-label {
+    font-style: normal; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--accent-gold); font-weight: 700;
+    display: block; margin-bottom: 4px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: #120d09; border: 1px solid var(--border-bronze);
+    border-radius: 6px; height: 22px; overflow: hidden; position: relative;
+    margin: 8px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9e681d 0%, #e5b254 100%);
+    transition: width 0.25s ease;
+  }
+  .progress-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; text-shadow: 0 1px 2px #000;
+  }
+
+  /* MAP NODES */
+  .map-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .map-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bronze);
+    border-radius: 8px; padding: 12px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .map-node:hover { border-color: var(--border-gold); background: var(--bg-card-hover); }
+  .map-node.active { border: 2px solid var(--accent-gold); box-shadow: 0 0 12px rgba(229,178,84,0.25); }
+  .map-node.locked { opacity: 0.5; cursor: not-allowed; }
+  .map-node.conquered { border-color: var(--accent-green); }
+
+  /* CARDS & LISTS */
+  .card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .item-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bronze);
+    border-radius: 8px; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 0.75rem; font-weight: 700;
+    background: #362719; color: var(--accent-gold); border: 1px solid var(--border-bronze);
+  }
+  .badge.feather { background: #3b2d12; color: #ffd97d; border-color: #f3c66f; }
+  .badge.boss { background: #4a1914; color: #ff9c91; border-color: #e06d60; }
+
+  .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 700px) { .choice-grid { grid-template-columns: 1fr; } }
+  .choice-card {
+    background: #231911; border: 1px solid var(--border-bronze);
+    border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .log-box {
+    background: #120d09; border: 1px solid var(--border-bronze);
+    border-radius: 6px; padding: 10px; max-height: 220px; overflow-y: auto;
+    font-size: 0.85rem;
+  }
+  .log-entry { padding: 4px 0; border-bottom: 1px dashed rgba(140,98,41,0.25); }
+</style>
+</head>
+<body>
+
+<!-- PRE-LOGIN STORY OVERLAY -->
+<div id="storyOverlay" class="overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Turul Krónikája: Ordosz Hódítója</div>
+      <div style="display:flex; gap:8px;">
+        <button id="storyMuteBtn" onclick="toggleAudio()">Zene: BE</button>
+        <button class="primary" onclick="closeStory()">Skip ⏭</button>
+      </div>
+    </div>
+    <div style="text-align:center; margin-bottom:14px;">
+      <svg width="96" height="96" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#1c140d" stroke="#d49b42" stroke-width="3"/>
+        <path d="M20 62 C32 34, 46 22, 78 18 C68 38, 56 50, 36 68 L24 80 L20 76 L32 64 Z" fill="#f3c66f"/>
+        <circle cx="62" cy="28" r="3" fill="#1c140d"/>
+      </svg>
+    </div>
+    <div class="mese-box">
+      <span class="mese-label">Ősi Rege</span>
+      Ordosz végtelen sztyeppéin feltámadt a keleti szél. A Turul madár arany tolla hullott a táltosok dobjára, jelezve: eljött az idő, hogy a szétszórt törzsek egyetlen lobogó alatt egyesüljenek. Minden pusztai szállás húsz próbán át vezeti a hadvezért — s a huszadiknál karddal, szóval vagy sereggel dől el a törzs sorsa.
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="primary" onclick="closeStory()">Tovább a hadvezéri sátorba →</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN / PROFILE OVERLAY -->
+<div id="loginOverlay" class="overlay hidden">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <div class="modal-title">Hadvezér Belépés</div>
+      <button id="loginMuteBtn" onclick="toggleAudio()">Zene: BE</button>
+    </div>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:12px;">
+      A mentésed külön profilhoz kötve tárolódik a böngésződben, így a későbbi játékfrissítések nem törlik az elért eredményeidet.
+    </p>
+    <div id="savedAccountsList" style="margin-bottom:14px;"></div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <label style="font-size:0.85rem; color:var(--accent-gold);">Új vagy meglévő hadvezér neve:</label>
+      <input type="text" id="warlordNameInput" placeholder="Pl. Karahun, Álmos, Levente..." maxlength="24" />
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; cursor:pointer;">
+        <input type="checkbox" id="rememberMeCheck" checked />
+        Emlékezz rám (automatikus belépés következő alkalommal)
+      </label>
+      <button class="primary" onclick="handleLogin()">Belépés Ordosz földjére</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS / WEB & SAVE MODAL -->
+<div id="settingsOverlay" class="overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Hadvezér Beállítások & Mentés</div>
+      <button onclick="closeModal('settingsOverlay')">Bezárás ✕</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Hang és Zene</div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button id="settingsMuteBtn" onclick="toggleAudio()">Zene: BE</button>
+        <span style="font-size:0.85rem; color:var(--text-muted);">Turáni dallam, táltos dob és folk-rock kíséret</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Profil és Frissítésbiztos Mentés</div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+        Aktív hadvezér: <strong id="settingsProfileName" style="color:var(--accent-gold);"></strong> · Mentési séma: <strong>v1 (frissítésálló)</strong>
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button onclick="exportSaveCode()">Mentéskód másolása</button>
+        <button onclick="switchAccount()">Profilváltás / Kijelentkezés</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="importSaveInput" placeholder="Illeszd be a mentéskódot..." style="flex:1;" />
+        <button class="primary" onclick="importSaveCode()">Betöltés</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Webes Megosztás & Letöltés</div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+        Ez a játék egyetlen önálló <code>index.html</code> fájl. Bárhová feltöltheted (Netlify Drop, GitHub Pages, Tiiny.host) vagy elküldheted másoknak.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="primary" onclick="downloadStandaloneHtml()">Önálló index.html letöltése</button>
+        <button onclick="shareGameLink()">Hivatkozás másolása</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30" fill="#1b140e" stroke="#d49b42" stroke-width="3"/>
+      <path d="M16 40 C22 24, 30 16, 48 14 C42 26, 36 34, 24 44 L18 50 L16 48 L22 42 Z" fill="#f3c66f"/>
+    </svg>
+    <div>
+      <h1>Turul Krónikája</h1>
+      <div style="font-size:0.78rem; color:var(--text-muted);">
+        Hadvezér: <strong id="uiWarlordName" style="color:var(--accent-gold);">—</strong> · Szint <strong id="uiLevel">1</strong> (<span id="uiXp">0</span>/<span id="uiXpNext">100</span> XP)
+      </div>
+    </div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-pill">💰 Forint: <strong id="uiForint">500 Ft</strong></div>
+    <div class="stat-pill">🪶 Turul toll: <strong id="uiFeathers">0</strong></div>
+    <div class="stat-pill">🔥 Morál: <strong id="uiMorale">100%</strong></div>
+    <div class="stat-pill">⛺ Népesség: <strong id="uiPop">1 200</strong></div>
+    <div class="stat-pill">🏴 Törzsek: <strong id="uiTribes">0 / 6</strong></div>
+    <button id="topMuteBtn" onclick="toggleAudio()">Zene: BE</button>
+    <button onclick="openSettings()">⚙ Beállítások</button>
+  </div>
+</header>
+
+<!-- NAVIGATION -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" data-tab="quest" onclick="switchTab('quest')">⚔ Aktuális Küldetés & Mese</button>
+  <button class="nav-tab" data-tab="map" onclick="switchTab('map')">🗺 Ordosz Térképe (6 × 20)</button>
+  <button class="nav-tab" data-tab="skills" onclick="switchTab('skills')">⚒ Mesterségek & Lelőhelyek</button>
+  <button class="nav-tab" data-tab="shop" onclick="switchTab('shop')">🏪 Pusztai Bolt (Forint)</button>
+  <button class="nav-tab" data-tab="inventory" onclick="switchTab('inventory')">🎒 Felszerelés & Krónika</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="container">
+
+  <!-- TAB 1: QUEST -->
+  <section id="tab-quest">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">
+          <span id="questNodeHeader">1. Térképi pont · 1 / 20. küldetés</span>
+          <span id="questBadges"></span>
+        </div>
+        <div class="mese-box">
+          <span class="mese-label">Küldetés előtti mese</span>
+          <div id="questMeseText"></div>
+        </div>
+        <h3 id="questTitle" style="color:var(--accent-gold); margin-bottom:6px;"></h3>
+        <p id="questDesc" style="color:var(--text-muted); font-size:0.92rem; margin-bottom:10px;"></p>
+
+        <div style="background:#16100b; border:1px solid var(--border-bronze); border-radius:6px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:0.85rem; color:var(--accent-gold); font-weight:700; margin-bottom:4px;">Garantált jutalmak:</div>
+          <div id="questRewardsPreview" style="font-size:0.9rem;"></div>
+        </div>
+
+        <div id="standardQuestBox">
+          <div class="progress-wrap">
+            <div id="questProgressBar" class="progress-fill" style="width:0%;"></div>
+            <div id="questProgressText" class="progress-text">0 / 100</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button id="toggleAutoBtn" class="primary" onclick="toggleTaskRunning()">▶ Küldetés indítása</button>
+            <button onclick="manualStrike()">⚡ Azonnali roham (+5 haladás)</button>
+          </div>
+        </div>
+
+        <!-- 20TH QUEST: TRIBE ACQUISITION -->
+        <div id="tribeAcquisitionBox" class="hidden" style="margin-top:12px;">
+          <div style="padding:10px; background:#2e1712; border:1px solid #e06d60; border-radius:6px; margin-bottom:10px;">
+            <strong style="color:#ff9c91;">20. Küldetés — A törzs megszerzése!</strong>
+            <p style="font-size:0.88rem; margin-top:4px;">Elérted a szállás szívét. Válaszd meg, hogyan csatolod a törzset a szövetséghez:</p>
+          </div>
+          <div id="bossCombatArea" class="hidden" style="margin-bottom:12px; padding:10px; background:#19110c; border:1px solid var(--border-gold); border-radius:6px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+              <strong style="color:var(--accent-gold);" id="bossNameLabel">Törzsi Bajnok</strong>
+              <span id="bossHpText">300 / 300</span>
+            </div>
+            <div class="progress-wrap">
+              <div id="bossHpBar" class="progress-fill" style="width:100%; background:linear-gradient(90deg,#8c241b,#e05344);"></div>
+              <div id="bossBarOverlay" class="progress-text">Párbaj folyamatban...</div>
+            </div>
+            <button class="primary" onclick="duelStrike()">⚔ Csapás mérése a bajnokra</button>
+          </div>
+          <div class="choice-grid">
+            <div class="choice-card">
+              <div>
+                <strong style="color:var(--accent-gold);">1. Párbaj</strong>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Kemény boss-harc a törzsfő bajnokával (300 életerő). Győzelemkor <strong>extra ritka relikvia</strong> jár.</p>
+              </div>
+              <button class="primary" onclick="chooseTribeMethod('parbaj')">Párbaj indítása</button>
+            </div>
+            <div class="choice-card">
+              <div>
+                <strong style="color:var(--accent-gold);">2. Diplomácia</strong>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Vérszerződés és ajándék: <strong>-350 Ft</strong>, <strong>+10% Morál</strong>, veszteség nélkül.</p>
+              </div>
+              <button onclick="chooseTribeMethod('diplomacia')">Egyezség kötése</button>
+            </div>
+            <div class="choice-card">
+              <div>
+                <strong style="color:var(--accent-gold);">3. Seregcsata</strong>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Nyílt ütközet: gyors áttörés, de <strong>-120 népesség</strong> és <strong>-8% morál</strong>.</p>
+              </div>
+              <button class="danger" onclick="chooseTribeMethod('seregcsata')">Seregcsata indítása</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: ACTIVE ACTIVITY & LOG -->
+      <div>
+        <div class="panel">
+          <div class="panel-title">
+            <span>Hadvezéri Állapot</span>
+            <span id="activeStatusBadge" class="badge">Várakozik</span>
+          </div>
+          <div style="font-size:0.9rem; display:flex; flex-direction:column; gap:6px;">
+            <div>Aktív feladat: <strong id="activeTaskName" style="color:var(--accent-gold);">Nincs elindítva</strong></div>
+            <div>Harci / Munka erő: <strong id="uiPower">12</strong> / ciklus</div>
+            <div>Felszerelt fegyver: <strong id="uiEquippedWeapon">Pusztai íj (+2 erő)</strong></div>
+            <div>Felszerelt páncél: <strong id="uiEquippedArmor">Bőrvért (+2 erő)</strong></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Hadijelentések & Zsákmány</span></div>
+          <div id="logBox" class="log-box"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MAP -->
+  <section id="tab-map" class="hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Ordosz és a Puszták Térképe (6 pont × 20 küldetés = 120 küldetés)</span>
+        <span style="font-size:0.85rem; color:var(--text-muted);">Minden pont 20. küldetése a törzs megszerzése</span>
+      </div>
+      <div id="mapNodesGrid" class="map-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SKILLS & LEVEL 50 NODES -->
+  <section id="tab-skills" class="hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Pusztai Mesterségek & Különleges Lelőhelyek</span>
+        <span style="font-size:0.85rem; color:var(--text-muted);">50. szinttől ősi lelőhelyek nyílnak meg</span>
+      </div>
+      <div id="skillsGrid" class="card-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SHOP (FORINT) -->
+  <section id="tab-shop" class="hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Pusztai Bolt — Vásárlás Forintban (Ft)</span>
+        <span>Egyenleg: <strong id="shopForintDisplay" style="color:var(--accent-gold);">500 Ft</strong></span>
+      </div>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+        Minden tétel közvetlenül Forintért (Ft) vásárolható meg extra fizetési lépések nélkül — beleértve a <strong>Turul tollat</strong> is.
+      </p>
+      <div id="shopGrid" class="card-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: INVENTORY & CHRONICLE -->
+  <section id="tab-inventory" class="hidden">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title"><span>Felszerelések & Ritka Tárgyak</span></div>
+        <div id="inventoryGrid" class="card-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>Meghódított Törzsek Krónikája</span></div>
+        <div id="conqueredList" style="font-size:0.9rem; color:var(--text-muted);">Még nem szereztél meg törzset. Teljesítsd az első térképi pont 20. küldetését!</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ================= DATA & PERSISTENT SCHEMA (VERSION-SAFE) ================= */
+const SAVE_SCHEMA_VERSION = 1;
+const ACCOUNTS_INDEX_KEY = 'turul_kronikaja_accounts_v1';
+const ACTIVE_ACCOUNT_KEY = 'turul_kronikaja_active_user_v1';
+
+const MAP_REGIONS = [
+  { id: 0, name: 'Ordosz Szállás', tribe: 'Ordoszi Sólyom Törzs', desc: 'A sárga folyó kanyarulatánál fekvő ősi lovas szállás.' },
+  { id: 1, name: 'Altaj Hágó', tribe: 'Altaji Vasverő Törzs', desc: 'Ércben gazdag hegygerincek és sziklaszorosok.' },
+  { id: 2, name: 'Tarim Pereme', tribe: 'Tarimi Suttogó Törzs', desc: 'Homokviharok és ősi oázisok határvidéke.' },
+  { id: 3, name: 'Kaszpi Sztyeppe', tribe: 'Kaszpi Hullámlovas Törzs', desc: 'Végtelen füves rónaságok a beltenger partján.' },
+  { id: 4, name: 'Etelköz Folyóköze', tribe: 'Etelközi Folyóőr Törzs', desc: 'Öt nagy folyó ölelésében fekvő termékeny vidék.' },
+  { id: 5, name: 'Vereckei Kapu', tribe: 'Kárpáti Turul Törzs', desc: 'A hazatérés hágója, ahol a Turul leszáll.' }
+];
+
+const QUEST_TEMPLATES = [
+  { title: 'Nyílvesszők faragása', task: 'Íjászkészítés', unit: 'nyílvessző', target: 100, mese: 'A hajnalpír előtt a táltos megáldotta a nyírfákat. Száz egyenes vessző nélkül egyetlen lovas sem indulhat útnak.' },
+  { title: 'Sztyeppei vadászat', task: 'Vadászat', unit: 'elejtett vad', target: 150, mese: 'A sereg éhes, és a füstölgő bográcsok húst kívánnak. A nyomolvasók friss csapásra bukkantak a nádas mellett.' },
+  { title: 'Táltos dobok hangolása', task: 'Szertartás', unit: 'dobütés', target: 200, mese: 'A harmadik mérföldkőnél az égiek jelet küldenek. Ha a dobok ritmusa eléri a kétszázat, egy arany Turul toll hullik alá.' },
+  { title: 'Bronzveretek öntése', task: 'Kovácsmunka', unit: 'veret', target: 150, mese: 'A parázs vörösen izzik az üllő alatt. Minden övcsat és lószerszám a törzs méltóságát hirdeti.' },
+  { title: 'Őrszemek váltása', task: 'Járőrözés', unit: 'őrjárat', target: 200, mese: 'A látóhatáron porfelhő kavarog. A fürge felderítőknek kétszáz kört kell megtenniük a szállás körül.' },
+  { title: 'Szent liget áldozata', task: 'Gyűjtögetés', unit: 'gyógynövény', target: 250, mese: 'A hatodik próba a gyógyítók tudását méri. A holdfényben szedett füvek mellé a Turul ismét tollat ajándékoz.' },
+  { title: 'Ménesek terelése', task: 'Lovászat', unit: 'betört hátas', target: 150, mese: 'Vad csikók vágtatnak a folyóparton. Csak az ülhet az élcsapatba, aki megüli a szilaj méneket.' },
+  { title: 'Portyázók visszaverése', task: 'Határvédelem', unit: 'legyőzött portyázó', target: 200, mese: 'Idegen lovasok leselkednek a dombok mögül. Ideje megmutatni nekik a visszacsapó íj erejét.' },
+  { title: 'Ősi rúnák vésése', task: 'Krónikaírás', unit: 'rovásjel', target: 300, mese: 'A kilencedik lépésnél a krónikás kőbe vési a hősök nevét — jutalmul újabb Turul toll száll a sátorra.' },
+  { title: 'Hadiszekerek megerősítése', task: 'Ácsmunka', unit: 'küllő és tengely', target: 200, mese: 'Hosszú út áll a nép előtt. A tölgyfa kerekeknek bírniuk kell a sziklás hágókat is.' },
+  { title: 'Kémek leleplezése', task: 'Felderítés', unit: 'nyom', target: 150, mese: 'Suttogás járja a tábortüzek körül. A hűséges harcosok háromszáz lépésen belül minden idegen nyomot felkutatnak.' },
+  { title: 'Égi jel figyelése', task: 'Csillagjóslás', unit: 'megfigyelés', target: 250, mese: 'A tizenkettedik éjszakán a Tejút fénye megmutatja az utat, és egy fénylő Turul toll hullik a pajzsodra.' },
+  { title: 'Páncéllemezek szegecselése', task: 'Páncélkovácsolás', unit: 'pikkely', target: 300, mese: 'A nehézlovasság mellvértje csak akkor állja a dárdát, ha minden egyes pikkely szorosan illeszkedik.' },
+  { title: 'Kürtösök gyakorlata', task: 'Hadi jeladás', unit: 'kürtjel', target: 200, mese: 'A Jász kürt hangja mérföldekre elhallatszik. A harcosoknak vakon is tudniuk kell minden dallam jelentését.' },
+  { title: 'Táltos tűz táplálása', task: 'Tűzőrzés', unit: 'hasáb', target: 250, mese: 'A tizenötödik próba lángja nem aludhat ki. A parázs felett átrepülő Turul újabb tollat hagy hátra.' },
+  { title: 'Vízlelőhelyek biztosítása', task: 'Kútásás', unit: 'korsó víz', target: 300, mese: 'A száraz sztyeppén a tiszta víz többet ér az aranynál. A sereg minden kulacsát fel kell tölteni.' },
+  { title: 'Előőrsök felszámolása', task: 'Támadás', unit: 'legyőzött őr', target: 250, mese: 'Már látszanak a törzsi szállás lobogói. Előbb a külső őrtornyokat kell megtisztítani.' },
+  { title: 'Vérszerződés előkészítése', task: 'Szertartás', unit: 'serleg', target: 300, mese: 'A tizennyolcadik lépés a döntés előszobája. Az utolsó Turul toll is megérkezik a végső megmérettetés előtt.' },
+  { title: 'Haditanács összehívása', task: 'Stratégia', unit: 'haditerv', target: 300, mese: 'Holnap hajnalban eldől a törzs sorsa. A vezérek még egyszer átvizsgálják a fegyvereket és a sereget.' },
+  { title: 'A törzs megszerzése', task: 'Törzsi Döntés', unit: 'döntés', target: 1, mese: 'A törzs vénei és harcosai felsorakoztak előtted. Karddal, bölcs szóval vagy teljes sereggel szerzed meg a hűségüket?' }
+];
+
+const RARE_LOOT_POOL = [
+  { id: 'w_turul_bow', name: 'Turul-szárnyú Íj', type: 'weapon', power: 8, desc: 'Szaruból és ínakból kötött mesteríj (+8 erő).' },
+  { id: 'a_bronze_mail', name: 'Veretes Bronzpáncél', type: 'armor', power: 7, desc: 'Csillogó pusztai pikkelyvért (+7 erő).' },
+  { id: 'w_attila_sabre', name: 'Pusztai Szablya', type: 'weapon', power: 12, desc: 'Ívelt pengéjű vezéri kard (+12 erő).' },
+  { id: 'a_wolf_cloak', name: 'Farkasbőr Kacagány', type: 'armor', power: 10, desc: 'Rettenthetetlen harcosok köpenye (+10 erő).' },
+  { id: 'r_jasz_horn', name: 'Fényes Jász Kürt', type: 'relic', power: 6, desc: 'Bátorító kürtszó (+6 erő minden feladathoz).' }
+];
+
+const SHOP_ITEMS = [
+  { id: 'shop_feather_1', name: 'Turul toll (1 db)', price: 450, type: 'feather', amount: 1, desc: 'Ritka arany Turul toll, amelyet most Forintért is beszerezhetsz.' },
+  { id: 'shop_feather_3', name: 'Turul toll köteg (3 db)', price: 1200, type: 'feather', amount: 3, desc: 'Három rituális Turul toll kedvezményes Forint áron.' },
+  { id: 'shop_bow_1', name: 'Acélhegyű Visszacsapó Íj', price: 600, type: 'equipment', equipType: 'weapon', power: 6, desc: 'Megbízható lovasíj (+6 erő).' },
+  { id: 'shop_armor_1', name: 'Szegecselt Bőrpáncél', price: 550, type: 'equipment', equipType: 'armor', power: 5, desc: 'Masszív pusztai mellvért (+5 erő).' },
+  { id: 'shop_morale', name: 'Lakoma és Kumisz', price: 300, type: 'morale', amount: 15, desc: 'Megemeli a sereg morálját +15%-kal.' }
+];
+
+const SKILLS_LIST = [
+  { id: 'hunting', name: 'Íjászat és Vadászat', level: 1, xp: 0, node50: 'Ősi Szarvas-liget (50. szinttől)' },
+  { id: 'smithing', name: 'Bronz- és Vasverés', level: 1, xp: 0, node50: 'Meteoritvas Bánya (50. szinttől)' },
+  { id: 'shaman', name: 'Táltos Tudomány', level: 1, xp: 0, node50: 'Égigérő Világfa Gyökere (50. szinttől)' },
+  { id: 'warfare', name: 'Lovas Hadviselés', level: 1, xp: 0, node50: 'Ordoszi Kánok Kriptája (50. szinttől)' }
+];
+
+let currentUser = null;
+let state = null;
+let isRunning = false;
+let loopTimer = null;
+let bossHp = 300;
+let bossMaxHp = 300;
+
+function createDefaultState(name) {
+  return {
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    warlordName: name,
+    level: 1,
+    xp: 0,
+    forint: 600,
+    feathers: 0,
+    morale: 100,
+    population: 1200,
+    regionIndex: 0,
+    questIndex: 0, // 0..19 within region
+    questProgress: 0,
+    conqueredRegions: [],
+    inventory: [
+      { id: 'base_bow', name: 'Pusztai íj', type: 'weapon', power: 2, desc: 'Alap lovasíj (+2 erő).' },
+      { id: 'base_armor', name: 'Bőrvért', type: 'armor', power: 2, desc: 'Könnyű pusztai vért (+2 erő).' }
+    ],
+    equipped: { weapon: 'base_bow', armor: 'base_armor', relic: null },
+    skills: JSON.parse(JSON.stringify(SKILLS_LIST)),
+    logs: ['Megérkeztél Ordosz földjére. A Turul madár figyel téged.']
+  };
+}
+
+/* ================= SAFE MIGRATION FOR UPDATES ================= */
+function migrateState(raw, fallbackName) {
+  const base = createDefaultState(fallbackName || raw.warlordName || 'Hadvezér');
+  const merged = Object.assign({}, base, raw);
+  merged.schemaVersion = SAVE_SCHEMA_VERSION;
+  if (!Array.isArray(merged.inventory) || merged.inventory.length === 0) merged.inventory = base.inventory;
+  if (!merged.equipped) merged.equipped = base.equipped;
+  if (!Array.isArray(merged.skills)) merged.skills = base.skills;
+  if (!Array.isArray(merged.conqueredRegions)) merged.conqueredRegions = [];
+  if (!Array.isArray(merged.logs)) merged.logs = base.logs;
+  return merged;
+}
+
+function getAccountsMap() {
+  try {
+    return JSON.parse(localStorage.getItem(ACCOUNTS_INDEX_KEY) || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveState() {
+  if (!currentUser || !state) return;
+  const accounts = getAccountsMap();
+  accounts[currentUser] = state;
+  localStorage.setItem(ACCOUNTS_INDEX_KEY, JSON.stringify(accounts));
+}
+
+/* ================= WEB AUDIO ENGINE (AUTO-START + MUTE) ================= */
+let audioCtx = null;
+let isMuted = false;
+let musicStarted = false;
+let musicInterval = null;
+let noteStep = 0;
+
+function initAudioAuto() {
+  if (musicStarted) return;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    if (audioCtx.state === 'running') {
+      musicStarted = true;
+      startTuranianLoop();
+    }
+  } catch (e) {}
+}
+
+function startTuranianLoop() {
+  if (musicInterval) clearInterval(musicInterval);
+  // Pentatonic Turanian scale (D minor pentatonic: D4, F4, G4, A4, C5, D5)
+  const scale = [293.66, 349.23, 392.00, 440.00, 523.25, 587.33];
+  musicInterval = setInterval(() => {
+    if (isMuted || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+
+    // Táltos drum beat on every step
+    const drumOsc = audioCtx.createOscillator();
+    const drumGain = audioCtx.createGain();
+    drumOsc.type = 'sine';
+    const isAccent = (noteStep % 4 === 0);
+    drumOsc.frequency.setValueAtTime(isAccent ? 110 : 82, now);
+    drumOsc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+    drumGain.gain.setValueAtTime(isAccent ? 0.16 : 0.09, now);
+    drumGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    drumOsc.connect(drumGain).connect(audioCtx.destination);
+    drumOsc.start(now);
+    drumOsc.stop(now + 0.23);
+
+    // Tárogató / flute melody
+    if (noteStep % 2 === 0) {
+      const freq = scale[(noteStep * 3 + Math.floor(noteStep / 4)) % scale.length];
+      const melOsc = audioCtx.createOscillator();
+      const melGain = audioCtx.createGain();
+      melOsc.type = 'triangle';
+      melOsc.frequency.setValueAtTime(freq, now);
+      melGain.gain.setValueAtTime(0.045, now);
+      melGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      melOsc.connect(melGain).connect(audioCtx.destination);
+      melOsc.start(now);
+      melOsc.stop(now + 0.44);
+    }
+    noteStep++;
+  }, 460);
+}
+
+function toggleAudio() {
+  isMuted = !isMuted;
+  if (!isMuted) initAudioAuto();
+  updateMuteButtons();
+}
+
+function updateMuteButtons() {
+  const label = isMuted ? '🔇 Zene: NÉMÍTVA' : '🔊 Zene: BE';
+  ['storyMuteBtn', 'loginMuteBtn', 'settingsMuteBtn', 'topMuteBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = label;
+  });
+}
+
+// Try immediate autoplay on load AND unlock on first interaction if browser blocks autoplay
+window.addEventListener('load', () => {
+  initAudioAuto();
+  renderSavedAccounts();
+});
+['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if (!musicStarted && !isMuted) initAudioAuto();
+  }, { passive: true });
+});
+
+/* ================= STORY & LOGIN FLOW ================= */
+function closeStory() {
+  document.getElementById('storyOverlay').classList.add('hidden');
+  const remembered = localStorage.getItem(ACTIVE_ACCOUNT_KEY);
+  const accounts = getAccountsMap();
+  if (remembered && accounts[remembered]) {
+    loginAs(remembered);
+  } else {
+    document.getElementById('loginOverlay').classList.remove('hidden');
+  }
+}
+
+function renderSavedAccounts() {
+  const listEl = document.getElementById('savedAccountsList');
+  const accounts = getAccountsMap();
+  const names = Object.keys(accounts);
+  if (names.length === 0) {
+    listEl.innerHTML = '';
+    return;
+  }
+  listEl.innerHTML = '<div style="font-size:0.85rem; color:var(--accent-gold); margin-bottom:6px;">Mentett hadvezéreid (kattints a belépéshez):</div>' +
+    names.map(n => {
+      const acc = accounts[n];
+      return `<div style="display:flex; justify-content:space-between; align-items:center; background:#140f0b; border:1px solid var(--border-bronze); padding:8px 10px; border-radius:6px; margin-bottom:6px;">
+        <div><strong>${escapeHtml(n)}</strong> <span style="color:var(--text-muted); font-size:0.82rem;">· Szint ${acc.level || 1} · ${(acc.conqueredRegions||[]).length} törzs</span></div>
+        <button class="primary" onclick="loginAs('${escapeAttr(n)}')">Belépés</button>
+      </div>`;
+    }).join('');
+}
+
+function handleLogin() {
+  const input = document.getElementById('warlordNameInput').value.trim();
+  const name = input || 'Karahun';
+  if (document.getElementById('rememberMeCheck').checked) {
+    localStorage.setItem(ACTIVE_ACCOUNT_KEY, name);
+  } else {
+    localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+  }
+  loginAs(name);
+}
+
+function loginAs(name) {
+  currentUser = name;
+  const accounts = getAccountsMap();
+  state = accounts[name] ? migrateState(accounts[name], name) : createDefaultState(name);
+  saveState();
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('storyOverlay').classList.add('hidden');
+  renderAll();
+}
+
+function switchAccount() {
+  stopTaskRunning();
+  localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+  closeModal('settingsOverlay');
+  renderSavedAccounts();
+  document.getElementById('loginOverlay').classList.remove('hidden');
+}
+
+/* ================= QUEST & PROGRESSION LOGIC ================= */
+function getCurrentQuestData() {
+  const rIdx = Math.min(state.regionIndex, MAP_REGIONS.length - 1);
+  const qIdx = Math.min(state.questIndex, 19);
+  const region = MAP_REGIONS[rIdx];
+  const tpl = QUEST_TEMPLATES[qIdx];
+  const questNumInRegion = qIdx + 1;
+  const globalQuestNum = rIdx * 20 + questNumInRegion;
+  const isThird = (questNumInRegion % 3 === 0) && questNumInRegion < 20;
+  const isTribeFinal = (questNumInRegion === 20);
+
+  // Guaranteed extra bonus: XP, Forint, or rare equipment
+  const bonusType = isTribeFinal ? 'tribe' : (questNumInRegion % 4 === 0 ? 'rare_item' : (questNumInRegion % 2 === 1 ? 'xp' : 'forint'));
+  const xpReward = 35 + globalQuestNum * 12 + (bonusType === 'xp' ? 50 : 0);
+  const forintReward = 80 + globalQuestNum * 25 + (bonusType === 'forint' ? 140 : 0);
+
+  return {
+    region, rIdx, qIdx, questNumInRegion, globalQuestNum,
+    title: isTribeFinal ? `${region.tribe} megszerzése` : tpl.title,
+    task: tpl.task,
+    unit: tpl.unit,
+    target: tpl.target,
+    mese: tpl.mese,
+    isThird,
+    isTribeFinal,
+    bonusType,
+    xpReward,
+    forintReward
+  };
+}
+
+function getPlayerPower() {
+  let total = 8 + state.level * 2;
+  ['weapon', 'armor', 'relic'].forEach(slot => {
+    const itemId = state.equipped[slot];
+    if (itemId) {
+      const it = state.inventory.find(i => i.id === itemId);
+      if (it) total += it.power;
+    }
+  });
+  return total;
+}
+
+function toggleTaskRunning() {
+  if (isRunning) {
+    stopTaskRunning();
+  } else {
+    isRunning = true;
+    document.getElementById('toggleAutoBtn').textContent = '⏸ Megállítás';
+    document.getElementById('activeStatusBadge').textContent = 'Folyamatban';
+    const q = getCurrentQuestData();
+    document.getElementById('activeTaskName').textContent = `${q.task} (${q.title})`;
+    loopTimer = setInterval(() => advanceQuest(getPlayerPower()), 900);
+  }
+}
+
+function stopTaskRunning() {
+  isRunning = false;
+  if (loopTimer) clearInterval(loopTimer);
+  loopTimer = null;
+  const btn = document.getElementById('toggleAutoBtn');
+  if (btn) btn.textContent = '▶ Küldetés indítása';
+  const badge = document.getElementById('activeStatusBadge');
+  if (badge) badge.textContent = 'Várakozik';
+}
+
+function manualStrike() {
+  const q = getCurrentQuestData();
+  if (q.isTribeFinal) return;
+  advanceQuest(Math.max(5, Math.floor(getPlayerPower() * 0.75)));
+}
+
+function advanceQuest(amount) {
+  const q = getCurrentQuestData();
+  if (q.isTribeFinal) {
+    stopTaskRunning();
+    return;
+  }
+  state.questProgress += amount;
+  // Also train a related skill
+  const skill = state.skills[q.qIdx % state.skills.length];
+  skill.xp += amount;
+  if (skill.xp >= skill.level * 120) {
+    skill.xp -= skill.level * 120;
+    skill.level++;
+    addLog(`⚒ ${skill.name} szintet lépett: ${skill.level}. szint!`);
+  }
+
+  if (state.questProgress >= q.target) {
+    completeStandardQuest(q);
+  } else {
+    saveState();
+    renderQuestPanel();
+  }
+}
+
+function completeStandardQuest(q) {
+  state.questProgress = 0;
+  gainXp(q.xpReward);
+  state.forint += q.forintReward;
+
+  let summary = `✅ Teljesítve (${q.region.name} ${q.questNumInRegion}/20): +${q.xpReward} XP, +${q.forintReward} Ft`;
+
+  if (q.isThird) {
+    state.feathers += 1;
+    summary += `, +1 🪶 Turul toll!`;
+  }
+
+  if (q.bonusType === 'rare_item') {
+    const loot = grantRandomRareItem();
+    summary += `, +Ritka tárgy: ${loot.name}!`;
+  }
+
+  addLog(summary);
+  state.questIndex += 1;
+  if (state.questIndex === 19) {
+    stopTaskRunning();
+    addLog(`🔥 Elérted a 20. küldetést: ${q.region.tribe} megszerzése!`);
+  } else {
+    const nextQ = getCurrentQuestData();
+    if (isRunning) {
+      document.getElementById('activeTaskName').textContent = `${nextQ.task} (${nextQ.title})`;
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function grantRandomRareItem() {
+  const pick = RARE_LOOT_POOL[Math.floor(Math.random() * RARE_LOOT_POOL.length)];
+  const uniqueItem = Object.assign({}, pick, { id: pick.id + '_' + Date.now() });
+  state.inventory.push(uniqueItem);
+  return uniqueItem;
+}
+
+/* ================= 20TH QUEST: TRIBE ACQUISITION ================= */
+function chooseTribeMethod(method) {
+  const q = getCurrentQuestData();
+  if (!q.isTribeFinal) return;
+
+  if (method === 'parbaj') {
+    bossMaxHp = 300 + q.rIdx * 120;
+    bossHp = bossMaxHp;
+    document.getElementById('bossNameLabel').textContent = `${q.region.tribe} Bajnoka`;
+    document.getElementById('bossCombatArea').classList.remove('hidden');
+    updateBossBar();
+    addLog(`⚔ Párbaj kezdődött: ${q.region.tribe} Bajnoka (${bossMaxHp} ÉP)!`);
+  } else if (method === 'diplomacia') {
+    if (state.forint < 350) {
+      alert('Nincs elég Forintod a vérszerződés ajándékaihoz (350 Ft szükséges)!');
+      return;
+    }
+    state.forint -= 350;
+    state.morale = Math.min(120, state.morale + 10);
+    finalizeTribeAcquisition(q, 'Diplomácia (-350 Ft, +10% morál)');
+  } else if (method === 'seregcsata') {
+    state.population = Math.max(200, state.population - 120);
+    state.morale = Math.max(30, state.morale - 8);
+    finalizeTribeAcquisition(q, 'Seregcsata (-120 népesség, -8% morál)');
+  }
+  saveState();
+  renderAll();
+}
+
+function duelStrike() {
+  const dmg = getPlayerPower() * 3 + Math.floor(Math.random() * 15);
+  bossHp = Math.max(0, bossHp - dmg);
+  updateBossBar();
+  if (bossHp <= 0) {
+    document.getElementById('bossCombatArea').classList.add('hidden');
+    const q = getCurrentQuestData();
+    const relic = grantRandomRareItem();
+    finalizeTribeAcquisition(q, `Párbaj győzelem! Extra relikvia: ${relic.name}`);
+  }
+}
+
+function updateBossBar() {
+  const pct = Math.round((bossHp / bossMaxHp) * 100);
+  document.getElementById('bossHpText').textContent = `${bossHp} / ${bossMaxHp}`;
+  document.getElementById('bossHpBar').style.width = pct + '%';
+  document.getElementById('bossBarOverlay').textContent = bossHp > 0 ? `Bajnok életereje: ${pct}%` : 'Bajnok legyőzve!';
+}
+
+function finalizeTribeAcquisition(q, methodNote) {
+  if (!state.conqueredRegions.includes(q.rIdx)) {
+    state.conqueredRegions.push(q.rIdx);
+  }
+  gainXp(q.xpReward + 150);
+  state.forint += q.forintReward + 300;
+  state.population += 350;
+  addLog(`🏴 MEGSZEREZVE: ${q.region.tribe} (${methodNote})! +350 népesség, +${q.forintReward + 300} Ft.`);
+
+  if (state.regionIndex + 1 < MAP_REGIONS.length) {
+    state.regionIndex += 1;
+    state.questIndex = 0;
+    state.questProgress = 0;
+  } else {
+    state.questIndex = 0;
+    state.questProgress = 0;
+    addLog('👑 Minden térképi törzs hűséget esküdött! Újabb dicsőségkör indul Ordosztól.');
+  }
+  saveState();
+  renderAll();
+}
+
+function gainXp(amount) {
+  state.xp += amount;
+  while (state.xp >= state.level * 100) {
+    state.xp -= state.level * 100;
+    state.level += 1;
+    addLog(`⭐ Szintlépés! Mostantól ${state.level}. szintű hadvezér vagy!`);
+  }
+}
+
+/* ================= SHOP & INVENTORY ================= */
+function buyShopItem(itemId) {
+  const item = SHOP_ITEMS.find(i => i.id === itemId);
+  if (!item) return;
+  if (state.forint < item.price) {
+    alert('Nincs elegendő Forintod a vásárláshoz!');
+    return;
+  }
+  state.forint -= item.price;
+  if (item.type === 'feather') {
+    state.feathers += item.amount;
+    addLog(`🏪 Vásároltál: ${item.name} (-${item.price} Ft).`);
+  } else if (item.type === 'morale') {
+    state.morale = Math.min(120, state.morale + item.amount);
+    addLog(`🏪 Lakoma megtartva: +${item.amount}% morál (-${item.price} Ft).`);
+  } else if (item.type === 'equipment') {
+    const newEquip = {
+      id: item.id + '_' + Date.now(),
+      name: item.name,
+      type: item.equipType,
+      power: item.power,
+      desc: item.desc
+    };
+    state.inventory.push(newEquip);
+    state.equipped[item.equipType] = newEquip.id;
+    addLog(`🏪 Megvetted és felszerelted: ${item.name} (-${item.price} Ft).`);
+  }
+  saveState();
+  renderAll();
+}
+
+function equipItem(invId) {
+  const it = state.inventory.find(i => i.id === invId);
+  if (!it) return;
+  state.equipped[it.type] = it.id;
+  addLog(`🛡 Felszerelve: ${it.name}`);
+  saveState();
+  renderAll();
+}
+
+/* ================= RENDERING ================= */
+function renderAll() {
+  if (!state) return;
+  document.getElementById('uiWarlordName').textContent = state.warlordName;
+  document.getElementById('uiLevel').textContent = state.level;
+  document.getElementById('uiXp').textContent = state.xp;
+  document.getElementById('uiXpNext').textContent = state.level * 100;
+  document.getElementById('uiForint').textContent = state.forint.toLocaleString('hu-HU') + ' Ft';
+  document.getElementById('uiFeathers').textContent = state.feathers;
+  document.getElementById('uiMorale').textContent = state.morale + '%';
+  document.getElementById('uiPop').textContent = state.population.toLocaleString('hu-HU');
+  document.getElementById('uiTribes').textContent = `${state.conqueredRegions.length} / ${MAP_REGIONS.length}`;
+  document.getElementById('uiPower').textContent = getPlayerPower();
+
+  const wObj = state.inventory.find(i => i.id === state.equipped.weapon);
+  const aObj = state.inventory.find(i => i.id === state.equipped.armor);
+  document.getElementById('uiEquippedWeapon').textContent = wObj ? `${wObj.name} (+${wObj.power} erő)` : 'Nincs';
+  document.getElementById('uiEquippedArmor').textContent = aObj ? `${aObj.name} (+${aObj.power} erő)` : 'Nincs';
+
+  renderQuestPanel();
+  renderMap();
+  renderSkills();
+  renderShop();
+  renderInventory();
+  renderLogs();
+}
+
+function renderQuestPanel() {
+  const q = getCurrentQuestData();
+  document.getElementById('questNodeHeader').textContent =
+    `${q.rIdx + 1}. Térképi pont (${q.region.name}) · ${q.questNumInRegion} / 20. küldetés`;
+
+  let badges = '';
+  if (q.isThird) badges += `<span class="badge feather">🪶 3. küldetés: Turul toll!</span> `;
+  if (q.isTribeFinal) badges += `<span class="badge boss">🏴 20. küldetés: A törzs megszerzése</span>`;
+  document.getElementById('questBadges').innerHTML = badges;
+
+  document.getElementById('questMeseText').textContent = q.mese;
+  document.getElementById('questTitle').textContent = q.title;
+  document.getElementById('questDesc').textContent = q.isTribeFinal
+    ? `Elérted ${q.region.name} utolsó, 20. próbáját. Itt dől el ${q.region.tribe} csatlakozása.`
+    : `Feladat (${q.task}): teljesíts ${q.target} ${q.unit} célt a továbbhaladáshoz.`;
+
+  let rewardsHtml = `+${q.xpReward} XP · +${q.forintReward} Ft`;
+  if (q.bonusType === 'rare_item') rewardsHtml += ` · <strong style="color:#ffd97d;">+1 Ritka tárgy / felszerelés</strong>`;
+  if (q.isThird) rewardsHtml += ` · <strong style="color:#ffd97d;">+1 🪶 Turul toll (extra anyagi)</strong>`;
+  if (q.isTribeFinal) rewardsHtml += ` · <strong style="color:#ff9c91;">${q.region.tribe} megszerzése</strong>`;
+  document.getElementById('questRewardsPreview').innerHTML = rewardsHtml;
+
+  if (q.isTribeFinal) {
+    document.getElementById('standardQuestBox').classList.add('hidden');
+    document.getElementById('tribeAcquisitionBox').classList.remove('hidden');
+  } else {
+    document.getElementById('standardQuestBox').classList.remove('hidden');
+    document.getElementById('tribeAcquisitionBox').classList.add('hidden');
+    const pct = Math.min(100, Math.round((state.questProgress / q.target) * 100));
+    document.getElementById('questProgressBar').style.width = pct + '%';
+    document.getElementById('questProgressText').textContent = `${Math.min(state.questProgress, q.target)} / ${q.target} ${q.unit} (${pct}%)`;
+  }
+}
+
+function renderMap() {
+  const grid = document.getElementById('mapNodesGrid');
+  grid.innerHTML = MAP_REGIONS.map((reg, idx) => {
+    const isConquered = state.conqueredRegions.includes(idx);
+    const isCurrent = (state.regionIndex === idx);
+    const isUnlocked = idx <= state.regionIndex || isConquered;
+    const progressInNode = isConquered ? 20 : (isCurrent ? state.questIndex + 1 : 0);
+    return `<div class="map-node ${isCurrent ? 'active' : ''} ${!isUnlocked ? 'locked' : ''} ${isConquered ? 'conquered' : ''}"
+      onclick="selectMapRegion(${idx})">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong style="color:var(--accent-gold);">${idx + 1}. ${reg.name}</strong>
+        <span class="badge">${progressInNode}/20</span>
+      </div>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">${reg.desc}</div>
+      <div style="font-size:0.8rem;">
+        ${isConquered ? '✅ Törzs megszerezve' : (isCurrent ? '⚔ Aktív hadjárat' : '🔒 Előző pont 20. küldetése után nyílik')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectMapRegion(idx) {
+  if (idx > state.regionIndex && !state.conqueredRegions.includes(idx)) {
+    alert('Előbb szerezd meg az előző térképi pont törzsét a 20. küldetés teljesítésével!');
+    return;
+  }
+  state.regionIndex = idx;
+  if (state.conqueredRegions.includes(idx)) {
+    state.questIndex = 0;
+    state.questProgress = 0;
+  }
+  saveState();
+  switchTab('quest');
+  renderAll();
+}
+
+function renderSkills() {
+  const grid = document.getElementById('skillsGrid');
+  grid.innerHTML = state.skills.map(sk => {
+    const unlocked50 = sk.level >= 50;
+    return `<div class="item-card">
+      <div>
+        <div style="display:flex; justify-content:space-between;">
+          <strong style="color:var(--accent-gold);">${sk.name}</strong>
+          <span class="badge">Szint ${sk.level}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">
+          Tapasztalat: ${sk.xp} / ${sk.level * 120}
+        </div>
+      </div>
+      <div style="font-size:0.8rem; padding:6px; background:#140f0b; border-radius:5px; border:1px dashed var(--border-bronze);">
+        ${unlocked50 ? '✨ Feloldva: ' + sk.node50 : '🔒 ' + sk.node50}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderShop() {
+  document.getElementById('shopForintDisplay').textContent = state.forint.toLocaleString('hu-HU') + ' Ft';
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = SHOP_ITEMS.map(it => `
+    <div class="item-card">
+      <div>
+        <strong style="color:var(--accent-gold);">${it.name}</strong>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${it.desc}</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <strong style="color:#f3c66f;">${it.price.toLocaleString('hu-HU')} Ft</strong>
+        <button class="primary" onclick="buyShopItem('${it.id}')">Megveszem</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderInventory() {
+  const grid = document.getElementById('inventoryGrid');
+  grid.innerHTML = state.inventory.map(it => {
+    const isEquipped = state.equipped[it.type] === it.id;
+    return `<div class="item-card">
+      <div>
+        <div style="display:flex; justify-content:space-between;">
+          <strong style="color:var(--accent-gold);">${it.name}</strong>
+          <span class="badge">+${it.power} erő</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${it.desc}</p>
+      </div>
+      <button ${isEquipped ? 'disabled' : ''} onclick="equipItem('${it.id}')">
+        ${isEquipped ? '✔ Felszerelve' : 'Felszerelés'}
+      </button>
+    </div>`;
+  }).join('');
+
+  const conqEl = document.getElementById('conqueredList');
+  if (state.conqueredRegions.length > 0) {
+    conqEl.innerHTML = state.conqueredRegions.map(rIdx => {
+      const r = MAP_REGIONS[rIdx];
+      return `<div style="padding:8px; border-bottom:1px solid rgba(140,98,41,0.3);">
+        🏴 <strong>${r.tribe}</strong> (${r.name}) — Hűséget esküdött
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderLogs() {
+  const box = document.getElementById('logBox');
+  box.innerHTML = state.logs.slice().reverse().map(l => `<div class="log-entry">${escapeHtml(l)}</div>`).join('');
+}
+
+function addLog(msg) {
+  state.logs.push(msg);
+  if (state.logs.length > 40) state.logs.shift();
+}
+
+/* ================= TABS, MODALS, EXPORT & SHARE ================= */
+function switchTab(tabName) {
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  ['quest', 'map', 'skills', 'shop', 'inventory'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+  });
+}
+
+function openSettings() {
+  document.getElementById('settingsProfileName').textContent = currentUser || '—';
+  document.getElementById('settingsOverlay').classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+function exportSaveCode() {
+  if (!state) return;
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  navigator.clipboard?.writeText(code);
+  alert('A frissítésbiztos mentéskódodat a vágólapra másoltuk! Bármikor visszatöltheted vele az állásodat.');
+}
+
+function importSaveCode() {
+  const raw = document.getElementById('importSaveInput').value.trim();
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    const name = parsed.warlordName || currentUser || 'Hadvezér';
+    state = migrateState(parsed, name);
+    currentUser = name;
+    saveState();
+    renderAll();
+    alert('Mentés sikeresen betöltve!');
+  } catch (e) {
+    alert('Érvénytelen mentéskód.');
+  }
+}
+
+function downloadStandaloneHtml() {
+  const fullHtml = '<!DOCTYPE html>
+' + document.documentElement.outerHTML;
+  const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'turul-kronikaja-ordosz-hoditoja.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function shareGameLink() {
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: 'Turul Krónikája: Ordosz Hódítója', url }).catch(() => {});
+  } else {
+    navigator.clipboard?.writeText(url);
+    alert('Az oldal hivatkozása a vágólapra másolva: ' + url);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function escapeAttr(str) {
+  return String(str).replace(/'/g, "\'");
+}
+</script>
+</body>
+</html>
